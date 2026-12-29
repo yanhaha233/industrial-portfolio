@@ -1,0 +1,25 @@
+# Editor state and local development
+.idea/
+.vscode/
+*.iml
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+*.local
+Thumbs.db
+.DS_Store
+
+# Local configuration, keys and database copies
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.sqlite*
+*.db
+*.db-*
