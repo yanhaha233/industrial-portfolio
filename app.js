@@ -1,8 +1,11 @@
 import { notes } from './notes.js';
 import { cases, snapshot } from './cases.js';
 import { animateRoom } from './room-motion.js';
+import { readingPage, openReading } from './reading.js';
 
 const view = document.querySelector('#view');
+const localStudy = location.hostname === '127.0.0.1';
+document.querySelector('nav a[href="#reading"]').hidden = !localStudy;
 const toast = document.querySelector('#toast');
 const storageKey = 'savepoint-study-v1';
 let stored;
@@ -68,7 +71,7 @@ function room() {
       <a class="spot book" href="#notes"><span>学习笔记</span></a>
       <a class="spot pc" href="#sql"><span>编程实验</span></a>
       <a class="spot model" href="#wms" aria-label="WMS 演练 · 搬运机器人阿七 AGV-07"><span>WMS 演练</span><small>阿七 · AGV-07</small></a>
-      <a class="secret shelf-link" href="#notes" aria-label="书架上的笔记"></a>
+      <a class="secret shelf-link" href="${localStudy ? '#reading' : '#notes'}" aria-label="${localStudy ? '我的微信读书书架' : '书架上的笔记'}" title="${localStudy ? '我的书架' : '学习笔记'}"></a>
       <a class="secret wall" href="#note/mes" aria-label="墙上的 MES 工艺图" title="小火车补料"></a>
       <button type="button" class="secret light" data-act="light" title="台灯 · 切换光线" aria-label="切换书房光线" aria-pressed="${progress.night}"></button>
       <button type="button" class="secret cat" data-act="cat" title="摸摸猫" aria-label="摸摸窗台上的猫"></button>
@@ -342,7 +345,10 @@ function tapPad(pad) {
 }
 
 let motion;
+let closeReading;
 function render(scroll = true) {
+  closeReading?.();
+  closeReading = null;
   motion?.dispose();
   motion = null;
   endQuery();
@@ -351,6 +357,10 @@ function render(scroll = true) {
   let page = route || 'room';
   let content;
   switch (page) {
+    case 'reading':
+      if (localStudy) content = readingPage();
+      else { page = 'notes'; content = library(); }
+      break;
     case 'wms':
       if (Object.hasOwn(cases, id)) progress.caseKey = id;
       remember('wms');
@@ -372,6 +382,7 @@ function render(scroll = true) {
       content = room();
   }
   view.innerHTML = content;
+  if (page === 'reading') closeReading = openReading(view);
   if (page === 'room') motion = animateRoom(view.querySelector('.panorama'), progress.paused);
   document.title = page === 'room' ? '存档点 · 严浩的书房' : view.querySelector('h1').textContent + ' · 存档点';
   const selected = page === 'note' ? 'notes' : page;
